@@ -204,8 +204,12 @@ final class WorkbenchModel: ObservableObject {
             return
         }
         let codex = launchPath("codex"), dsh = launchPath("dsh")
-        guard !codex.isEmpty, !dsh.isEmpty, Runner.find("node") != nil else {
-            creationError = "自动派工需要 Codex、DSH 和 Node.js。在 Relay 设置中指定 CLI 路径，并确保 Node.js 在 PATH 中。"
+        var missing: [String] = []
+        if codex.isEmpty { missing.append("Codex CLI") }
+        if dsh.isEmpty { missing.append("DeepSeek Harness") }
+        if Runner.find("node") == nil { missing.append("Node.js") }
+        guard missing.isEmpty else {
+            creationError = "未找到 " + missing.joined(separator: "、") + "。请在 Relay 设置中检查工具路径。"
             return
         }
         guard !goal.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {

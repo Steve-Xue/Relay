@@ -36,7 +36,6 @@ struct NewTaskView: View {
                         Text("项目文件夹").font(.headline)
                         RepositoryField(path: $repository)
                         Text("项目需已有 Git 提交。子任务只带入已提交的代码。").font(.callout).foregroundStyle(.secondary)
-                        if let message = model.creationError { Text(message).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("task-creation-error") }
                     }
                     TextField("任务名称，例如：增加登录功能", text: $title).textFieldStyle(.roundedBorder)
                         .focused($titleFocused).accessibilityLabel("任务名称")
@@ -62,7 +61,12 @@ struct NewTaskView: View {
             Divider()
             HStack(spacing: 12) {
                 if model.busy { ProgressView().controlSize(.small) }
-                Text(model.busy ? "正在检查项目…" : "草稿自动保存").font(.callout).foregroundStyle(.secondary)
+                if let message = model.creationError {
+                    Text(message).font(.callout).foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("task-creation-error")
+                } else {
+                    Text(model.busy ? "正在检查项目…" : "草稿自动保存").font(.callout).foregroundStyle(.secondary)
+                }
                 Spacer()
                 Button("取消") { dismiss() }.keyboardShortcut(.cancelAction).buttonStyle(RelayButtonStyle()).disabled(model.busy)
                 Button(model.busy ? "创建中…" : (autoStart ? "创建并启动" : "创建主任务")) {

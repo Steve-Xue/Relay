@@ -27,6 +27,8 @@ command -v dsh
 
 打开 Relay 的「设置」（⌘,）。能自动找到两个工具就留空；找不到时，点「选择…」，分别选中 `command -v codex` 和 `command -v dsh` 显示的文件。
 
+从当前 `main` 源码构建时，设置会列出 Relay 找到的 Codex、DeepSeek Harness 和 Node.js 路径。如果创建失败，原因会显示在创建按钮旁；工具缺失时会点名缺少哪一个。下图为 0.0.1 下载版。
+
 ![设置中的 Codex CLI 和 DeepSeek Harness 路径](docs/guide/settings.png)
 
 ### 2. 准备示例数据

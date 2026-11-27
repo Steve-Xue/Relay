@@ -3,6 +3,22 @@ import RelayCore
 @testable import RelayWorkbench
 
 extension WorkbenchUITests {
+    func testMissingWorkerIdentifiesTheToolBeforeCreatingWorkspaces() throws {
+        let (root, _, existing) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let model = WorkbenchModel(root: root.appendingPathComponent("missing-worker"),
+                                   backendExecutable: "/bin/sh",
+                                   launchPath: { $0 == "codex" ? "/bin/sh" : "" },
+                                   helperOverride: URL(fileURLWithPath: "/bin/sh"))
+        model.createTask(repository: existing.repository, title: "Demo", goal: "Summarize",
+                         instructions: "", acceptance: "", autoStart: true)
+        let error = try XCTUnwrap(model.creationError)
+        XCTAssertTrue(error.contains("DeepSeek Harness"))
+        XCTAssertFalse(error.contains("Codex"))
+        XCTAssertTrue(model.tasks.isEmpty)
+        XCTAssertTrue(model.sessions.isEmpty)
+    }
+
     func testDirectedCreationStartsCodexWithSavedTaskAndConfiguresDeepSeek() async throws {
         guard let tmux = ProcessInfo.processInfo.environment["RELAY_TMUX"], Runner.find("node") != nil else {
             throw XCTSkip("Set RELAY_TMUX and install Node")

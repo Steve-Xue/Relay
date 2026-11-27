@@ -14,9 +14,11 @@ enum LaunchDefaults {
     }
 
     static func path(_ name: String) -> String {
-        if let saved = UserDefaults.standard.string(forKey: "cliPath." + name), !saved.isEmpty {
-            return executablePath(saved) ?? ""
-        }
+        resolve(name, configuredPath: UserDefaults.standard.string(forKey: "cliPath." + name) ?? "")
+    }
+
+    static func resolve(_ name: String, configuredPath: String) -> String {
+        if !configuredPath.isEmpty { return executablePath(configuredPath) ?? "" }
         if let found = Runner.find(name) { return found }
         if name == "codex" {
             let path = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
