@@ -1,40 +1,37 @@
-# Relay Workbench 0.0.1
+# Relay
 
-Relay 是一个原生 macOS 工作台。在主任务里写一次目标，Codex 就能把数据整理等子任务交给 DeepSeek Harness（DSH），收取交付文件，再继续开发。两个 Agent 各用自己的终端和 Git 工作目录。你可以查看每次派工、补充要求，最后决定是否合并代码。
+Relay 把 Codex 和 DeepSeek Harness 的终端放在同一个 Mac 窗口里。比如做一份销售报表，你可以让 DeepSeek 清理 CSV，Codex 写汇总脚本。数据准备好后，Codex 就能取回文件继续跑测试。
 
-**账号与费用**　Codex 使用你在本机登录的账号，DeepSeek 使用你自己的 API Key。模型用量分别计入对应账户。Agent 会根据任务和各自权限把提示词和文件内容发往模型服务。
+**[下载 Mac 版](https://github.com/Steve-Xue/Relay/releases/download/v0.0.1/RelayWorkbench-0.0.1-macOS-arm64.zip)** · [第一次使用](#第一次使用) · [发布记录](https://github.com/Steve-Xue/Relay/releases) · [反馈问题](https://github.com/Steve-Xue/Relay/issues)
+
+![Relay 的并排工作窗口。左边清洗销售数据，右边读取结果并计算销量。](docs/guide/parallel.png)
+
+## 安装
+
+需要 **Apple 芯片的 Mac，macOS 14 或更高版本**。解压下载的 ZIP，把 `RelayWorkbench.app` 拖到「应用程序」。0.0.1 使用本地签名，尚未经过 Apple 公证。也可以[从源码构建](#从源码构建)。
 
 ## 第一次使用
 
-这个例子要把几行销售记录整理成一份汇总。你给 Codex 一个目标，DeepSeek 清理数据，Codex 收到文件后编写汇总脚本。示例刻意放入一行无效销量，便于最后自己验证结果。
+下面用四行销售数据跑通一次派工。完成后，你会得到一份干净的 CSV 和一个汇总脚本。
 
-### 1. 安装 Relay 和两位 Agent
+### 1. 连接 Codex 和 DeepSeek
 
-在 Apple 芯片 Mac 上，从仓库首页的 Releases 打开 v0.0.1，下载 RelayWorkbench-0.0.1-macOS-arm64.zip。解压应用包，将 RelayWorkbench.app 拖到“应用程序”，再打开。需要 macOS 14 或以上。这个版本尚未经过 Apple 公证。如果你更愿意自己构建，仓库内有[构建步骤](#从源码构建)。
+先在终端运行 `codex`，用自己的账号登录。还没安装的话，见 [Codex CLI 安装说明](https://developers.openai.com/codex/cli)。
 
-在 Mac 的“终端”里启动一次 `codex`，按提示登录你自己的账号，确认能打开对话。安装方法见 [Codex CLI 官方说明](https://developers.openai.com/codex/cli)。
-
-DeepSeek Harness 需要 Node.js 和 npm。若从源码目录配置，在目录内执行以下命令安装项目锁定的 DSH，再记下打印的路径。已有兼容的 DSH 可以直接使用，自动派工需要它支持 headless 模式。
-
-```sh
-./scripts/install-deepseek.sh
-realpath .tools/node_modules/.bin/dsh
-```
-
-只下载了应用的用户也可以安装对应版本的 DSH，然后用 `command -v dsh` 查看位置。请先安装 Node.js 和 npm。
+DeepSeek Harness 需要 Node.js 和 npm。下面的命令安装 Relay 0.0.1 使用的版本，并显示它的位置。
 
 ```sh
 npm install -g @deepseek-ai/dsh@0.2.1-rc.5
 command -v dsh
 ```
 
-打开 Relay 的“设置”（⌘,）。如果应用自动找到了 CLI，可以保留空白。如果启动时报告找不到程序，在对应行点“选择…”，选中 `command -v codex` 或上述 DSH 路径指向的可执行文件。
+打开 Relay 的「设置」（⌘,）。能自动找到两个工具就留空；找不到时，点「选择…」，分别选中 `command -v codex` 和 `command -v dsh` 显示的文件。
 
-![Relay 设置中 Codex CLI 与 DeepSeek Harness 的路径选择](docs/guide/settings.png)
+![设置中的 Codex CLI 和 DeepSeek Harness 路径](docs/guide/settings.png)
 
-### 2. 准备一个有初始提交的示例项目
+### 2. 准备示例数据
 
-在终端运行下面的命令。它会在个人目录新建一个示例项目。如果同名目录已存在，改用一个新名字。Relay 从已提交的代码创建两个工作目录，记得把输入数据也提交进去。
+两个 Agent 各用一个 Git 工作目录，从同一次提交开始。可直接复制下面的命令创建示例项目。若个人目录里已有 `RelaySalesDemo`，先换个名字。
 
 ```sh
 (
@@ -48,62 +45,60 @@ command -v dsh
 )
 ```
 
-### 3. 填一次目标，启动自动派工
+### 3. 新建主任务
 
-点侧栏的“新建主任务”，点“选择…”选中刚创建的 RelaySalesDemo 文件夹。可以照下面填写。
+点「新建主任务」→「选择…」，选中 `RelaySalesDemo` 文件夹。可以直接用这份分工。
 
-| 字段 | 示例内容 |
+| 字段 | 填写内容 |
 | --- | --- |
 | 任务名称 | 销售 CSV 小样 |
-| 目标 | 让 DeepSeek 清理 raw.csv 并交付 clean.csv。Codex 收到文件后编写 summary.sh，按商品汇总销量。 |
-| 共同说明 | CSV 表头为 item,qty。DeepSeek 负责 clean.csv，排除销量不是整数的行，并将 clean.csv 加入 Git 跟踪。Codex 负责 summary.sh，以文件路径为参数。 |
-| 验收要求 | 交付可运行的脚本和清理后的文件。运行 sh summary.sh clean.csv 时分别输出 apple=6 和 pear=3。 |
+| 目标 | DeepSeek 清理 raw.csv，交付 clean.csv。Codex 用 summary.sh 按商品汇总销量。 |
+| 共同说明 | CSV 表头为 item,qty。DeepSeek 跳过销量不是整数的行，把 clean.csv 加入 Git 跟踪。Codex 的脚本接收一个 CSV 文件路径。 |
+| 验收要求 | 运行 sh summary.sh clean.csv，依次输出 apple=6 和 pear=3。 |
 
-![新建主任务的位置与表单字段](docs/guide/create.png)
+![新建主任务，填写目标和验收要求](docs/guide/create.png)
 
-勾选表单下方的**创建后自动派工**，首次使用时，在出现的密钥框中填写**你自己的 DeepSeek API Key**，然后点**创建并启动**。窗口较小时向下滚动表单。以后同一 Relay 数据目录会复用这把密钥，也可以在这里更换。请勿把密钥填进目标、终端聊天或共同说明。[DeepSeek 开放平台](https://platform.deepseek.com/)
+勾选「创建后自动派工」。第一次使用时，把自己的 [DeepSeek API Key](https://platform.deepseek.com/) 填进出现的密钥框，然后点「创建并启动」。
 
-Codex 使用你的本机登录，DSH 的模型调用从你自己的 DeepSeek 账户计费。密钥以当前用户可读写的文件保存在 Relay 本机数据目录，不在钥匙串中。提交问题或分享工作区时，请勿附上整个应用数据目录。
+Codex 沿用本机登录，DeepSeek 的调用计入你的 DeepSeek 账户。Relay 把密钥保存在本机应用数据目录的文件中，之后可以在同一表单更换。请把密钥留在专用输入框里。
 
-### 4. 看 Codex 派工和收取结果
+### 4. 看交付，补要求
 
-开启指挥模式即授权 Codex 在本任务内调用 Relay 派工和收取工具，后续派工可以产生模型费用。Git 工作目录隔离的是文件变更，Agent 实际能运行哪些命令、访问哪些文件，仍取决于本机和各 CLI 的权限。
+打开「并排工作」，选中两个子任务。DeepSeek 面板的「派工记录」里能看到 Codex 要了哪些文件，以及文件是否已经收取。本文开头的截图用本地脚本演示这个例子，实际运行时会显示你自己的 Agent 输出。
 
-在主任务打开“并排工作”，选中两个子任务。Codex 根据上一步的目标发起派工，DSH 一侧显示本轮执行输出。打开 DSH 面板的“派工记录”可以检查派了什么、输出文件和收取状态。Codex 收到经过校验的文件路径后，就能读取 clean.csv 并继续实现汇总。自动派工时无需你在两个终端间复制提示词或文件。
+发现数据有问题，可以直接告诉 Codex：“请让 DeepSeek 检查含有 invalid 的那一行，重新交付后再算一次。” Codex 可以在同一任务里再次派工。指挥模式允许它调用派工和收取工具，每轮调用都可能产生模型费用。各 Agent 能执行哪些命令、向模型发送哪些文件，取决于你给 CLI 的权限。
 
-![原生并排终端演示清洗与汇总；此图用本地演示脚本驱动](docs/guide/parallel.png)
+### 5. 测试结果
 
-截图里的终端使用本地演示脚本，便于对照相同的输入和输出。使用自己的账号运行时，回复和耗时会变化。若 DeepSeek 面板显示进程已退出，先看“派工记录”区分正常交付和失败。数据有误时，在仍打开的 Codex 指挥会话里说明哪一行需要更正，让它再次派工、收取新版并复核。
-
-### 5. 验证并验收
-
-让 Codex 确认脚本和输入文件已纳入 Git 跟踪。将已完成的子任务设为“待审查”或“已完成”，停止相关会话。在“整合与测试”中点“创建整合预览”，检查是否有冲突。在“运行测试”处输入以下命令，它会检查实际汇总值，结果错误时返回失败。
+确认 `clean.csv` 和 `summary.sh` 都已纳入 Git 跟踪。把子任务设为「待审查」或「已完成」，停止相关会话，再打开「整合与测试」→「创建整合预览」。预览没有冲突后，输入这条测试命令。
 
 ```sh
 actual=$(sh summary.sh clean.csv) && test "$actual" = "$(printf 'apple=6\npear=3')"
 ```
 
-看到“测试通过 · 退出码 0”后，点“验收此快照”。结果留在独立的整合分支，由你决定何时合并回原项目。下图是同一销售示例通过测试并验收后的界面。
+看到「测试通过 · 退出码 0」，就可以点「验收此快照」。改动保存在整合分支，你可以先检查差异，再决定何时合并回自己的项目。
 
-![销售示例在整合与测试页面通过测试并已验收](docs/guide/accepted.png)
+![销售汇总脚本通过测试后的验收界面](docs/guide/accepted.png)
+
+手动分工、交接和冲突处理见[协作说明](docs/COLLABORATION.md)。
 
 ## 从源码构建
 
-需要 macOS 14 或以上、Git 和 Swift 6.2 或以上工具链。首次构建需要联网获取依赖。在仓库目录运行以下命令，生成的应用压缩包位于 `dist/`。
+需要 macOS 14 或以上、Git 和 Swift 6.2 或以上的工具链。在仓库目录运行以下命令，生成的应用 ZIP 位于 `dist/`。
 
 ```sh
 ./scripts/bootstrap-backend.sh
 ./scripts/build-app.sh
 ```
 
-## 测试与进一步使用
+如果希望把 DSH 安装在项目目录，运行 `./scripts/install-deepseek.sh`，然后在 Relay 设置里选择 `realpath .tools/node_modules/.bin/dsh` 显示的文件。
+
+运行测试：
 
 ```sh
 RELAY_TMUX="$PWD/.tools/bin/tmux" RELAY_DELEGATION="$PWD/.build/debug/RelayDelegation" swift test --build-system native
 ```
 
-手动划分负责范围、修改已有任务、处理冲突或交接给另一个 Agent，请看[协作说明](docs/COLLABORATION.md)。
-
 ## 许可证
 
-Relay 原创部分采用 [MIT 许可证](LICENSE)。第三方依赖和随源码附带的开发工具保留各自的许可声明，见[依赖许可证](docs/licenses/)和[开发工具来源](docs/SKILLS-LOCK.json)。
+Relay 采用 [MIT 许可证](LICENSE)。[第三方依赖许可](docs/licenses/) · [项目开发工具来源](docs/SKILLS-LOCK.json)
