@@ -1,0 +1,4 @@
+interface:
+  display_name: "Relay Safe Handoff"
+  short_description: "Review and prepare safe Codex to DeepSeek task handoffs."
+  default_prompt: "Use $relay-safe-handoff to review and prepare a task handoff while preserving worktree isolation and existing permissions."
