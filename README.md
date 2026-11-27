@@ -4,7 +4,9 @@ Relay 把 Codex 和 DeepSeek Harness 的终端放在同一个 Mac 窗口里。�
 
 **[下载 Mac 版](https://github.com/Steve-Xue/Relay/releases/download/v0.0.2/RelayWorkbench-0.0.2-macOS-arm64.zip)** · [第一次使用](#第一次使用) · [发布记录](https://github.com/Steve-Xue/Relay/releases) · [反馈问题](https://github.com/Steve-Xue/Relay/issues)
 
-![Relay 的并排工作窗口。左边清洗销售数据，右边读取结果并计算销量。](docs/guide/parallel.png)
+第一次打开 Relay，会看到一个空工作区。点「新建主任务」开始。
+
+![Relay 0.0.2 首次启动的 macOS 窗口，中央显示「还没有任务或会话」和「新建主任务」按钮。](docs/guide/first-launch.png)
 
 ## 安装
 
@@ -66,7 +68,9 @@ Codex 沿用本机登录，DeepSeek 的调用计入你的 DeepSeek 账户。Rela
 
 ### 4. 看交付，补要求
 
-打开「并排工作」，选中两个子任务。DeepSeek 面板的「派工记录」里能看到 Codex 要了哪些文件，以及文件是否已经收取。本文开头的截图用本地脚本演示这个例子，实际运行时会显示你自己的 Agent 输出。
+打开「并排工作」，选中两个子任务。DeepSeek 面板的「派工记录」里能看到 Codex 要了哪些文件，以及文件是否已经收取。下图用本地脚本演示清洗和汇总，实际运行时会显示你自己的 Agent 输出。
+
+![Relay 的并排工作窗口。左边清洗销售数据，右边读取结果并计算销量。](docs/guide/parallel.png)
 
 发现数据有问题，可以直接告诉 Codex：“请让 DeepSeek 检查含有 invalid 的那一行，重新交付后再算一次。” Codex 可以在同一任务里再次派工。指挥模式允许它调用派工和收取工具，每轮调用都可能产生模型费用。各 Agent 能执行哪些命令、向模型发送哪些文件，取决于你给 CLI 的权限。
 
