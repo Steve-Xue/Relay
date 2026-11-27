@@ -2,13 +2,13 @@
 
 Relay 把 Codex 和 DeepSeek Harness 的终端放在同一个 Mac 窗口里。比如做一份销售报表，你可以让 DeepSeek 清理 CSV，Codex 写汇总脚本。数据准备好后，Codex 就能取回文件继续跑测试。
 
-**[下载 Mac 版](https://github.com/Steve-Xue/Relay/releases/download/v0.0.1/RelayWorkbench-0.0.1-macOS-arm64.zip)** · [第一次使用](#第一次使用) · [发布记录](https://github.com/Steve-Xue/Relay/releases) · [反馈问题](https://github.com/Steve-Xue/Relay/issues)
+**[下载 Mac 版](https://github.com/Steve-Xue/Relay/releases/download/v0.0.2/RelayWorkbench-0.0.2-macOS-arm64.zip)** · [第一次使用](#第一次使用) · [发布记录](https://github.com/Steve-Xue/Relay/releases) · [反馈问题](https://github.com/Steve-Xue/Relay/issues)
 
 ![Relay 的并排工作窗口。左边清洗销售数据，右边读取结果并计算销量。](docs/guide/parallel.png)
 
 ## 安装
 
-需要 **Apple 芯片的 Mac，macOS 14 或更高版本**。解压下载的 ZIP，把 `RelayWorkbench.app` 拖到「应用程序」。0.0.1 使用本地签名，尚未经过 Apple 公证。也可以[从源码构建](#从源码构建)。
+需要 **Apple 芯片的 Mac，macOS 14 或更高版本**。解压下载的 ZIP，把 `RelayWorkbench.app` 拖到「应用程序」。下载版使用本地签名，尚未经过 Apple 公证。也可以[从源码构建](#从源码构建)。
 
 ## 第一次使用
 
@@ -18,7 +18,7 @@ Relay 把 Codex 和 DeepSeek Harness 的终端放在同一个 Mac 窗口里。�
 
 先在终端运行 `codex`，用自己的账号登录。还没安装的话，见 [Codex CLI 安装说明](https://developers.openai.com/codex/cli)。
 
-DeepSeek Harness 需要 Node.js 和 npm。下面的命令安装 Relay 0.0.1 使用的版本，并显示它的位置。
+DeepSeek Harness 需要 Node.js 和 npm。下面的命令安装 Relay 使用的 DSH 版本，并显示它的位置。
 
 ```sh
 npm install -g @deepseek-ai/dsh@0.2.1-rc.5
@@ -27,7 +27,7 @@ command -v dsh
 
 打开 Relay 的「设置」（⌘,）。能自动找到两个工具就留空；找不到时，点「选择…」，分别选中 `command -v codex` 和 `command -v dsh` 显示的文件。
 
-从当前 `main` 源码构建时，设置会列出 Relay 找到的 Codex、DeepSeek Harness 和 Node.js 路径。如果创建失败，原因会显示在创建按钮旁；工具缺失时会点名缺少哪一个。下图为 0.0.1 下载版。
+从 0.0.2 起，设置会列出 Codex、DeepSeek Harness 和 Node.js 的实际路径。创建失败时，按钮旁会显示原因和缺少的工具。下图为 0.0.1 的设置窗口。
 
 ![设置中的 Codex CLI 和 DeepSeek Harness 路径](docs/guide/settings.png)
 

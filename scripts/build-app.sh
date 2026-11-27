@@ -45,7 +45,7 @@ contents = Path(os.environ['RELAY_BUILD_APP']) / 'Contents'
 with (contents / 'Info.plist').open('wb') as f:
     plistlib.dump({'CFBundleExecutable':'RelayWorkbench', 'CFBundleIdentifier':'local.relay.workbench',
         'CFBundleName':'RelayWorkbench', 'CFBundleDisplayName':'Relay', 'CFBundleIconFile':'RelayIcon.icns', 'CFBundlePackageType':'APPL',
-        'CFBundleShortVersionString':'0.0.1', 'CFBundleVersion':'1', 'LSMinimumSystemVersion':'14.0',
+        'CFBundleShortVersionString':'0.0.2', 'CFBundleVersion':'2', 'LSMinimumSystemVersion':'14.0',
         'NSHighResolutionCapable':True}, f)
 PY
 # Finder may attach metadata when the built app is opened during local QA.
@@ -64,7 +64,7 @@ codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"
 mkdir -p "$PWD/dist"
 # The ZIP is created before cloud-backed Documents folders can add Finder metadata.
-ditto -c -k --keepParent --norsrc --noextattr "$app" "$PWD/dist/RelayWorkbench-0.0.1-macOS-$architecture.zip"
+ditto -c -k --keepParent --norsrc --noextattr "$app" "$PWD/dist/RelayWorkbench-0.0.2-macOS-$architecture.zip"
 # Retire the old loose export: cloud file providers can mutate bundle metadata.
 if [[ -e "$destination" ]]; then mv "$destination" "$staging/previous.app"; fi
 if [[ -n "${RELAY_INSTALL_DIR:-}" ]]; then
@@ -75,4 +75,4 @@ if [[ -n "${RELAY_INSTALL_DIR:-}" ]]; then
   codesign --verify --deep --strict "$installed"
   "$installed/Contents/Resources/bin/tmux" -V
 fi
-echo "$PWD/dist/RelayWorkbench-0.0.1-macOS-$architecture.zip"
+echo "$PWD/dist/RelayWorkbench-0.0.2-macOS-$architecture.zip"
